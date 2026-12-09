@@ -196,18 +196,39 @@ p b, p strong { color: var(--ink); font-weight: 700; }
 .google b { display: block; margin-top: 6px; font-size: 17px; }
 .google small { display: block; color: #f3d3e2; font-weight: 600; }
 .videos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
-.vid { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-height: 148px; padding: 14px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(139, 14, 80, .55), rgba(20, 8, 15, .9)); transition: transform .2s, border-color .2s; }
+.vid { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; aspect-ratio: 3 / 4; padding: 14px; border-radius: 20px; overflow: hidden; isolation: isolate; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(137, 14, 79, .55), rgba(23, 13, 19, .9)); transition: transform .2s, border-color .2s; }
 .vid:hover { transform: translateY(-3px); border-color: rgba(217, 63, 135, .55); }
-.vid .play { position: absolute; top: 14px; left: 14px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--brand); }
-.vid .play svg { fill: currentColor; stroke: none; margin-left: 2px; }
-.vid .play::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); animation: ripple 2.6s ease-out infinite; }
-.vid b { font-size: 15px; }
-.vid small { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+.vid .thumb { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+.vid.has-frame .thumb { opacity: 1; }
+.vid::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(23, 13, 19, .92) 0%, rgba(23, 13, 19, .35) 45%, rgba(23, 13, 19, .1) 100%); }
+.vid .play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -62%); width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--brand); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+.vid .play svg { width: 22px; height: 22px; fill: currentColor; stroke: none; margin-left: 3px; }
+.vid .play::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); animation: ripple 2.6s ease-out infinite; }
+.vid b { font-size: 15px; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.vid small { color: #e6d3dd; font-weight: 600; font-size: 12.5px; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+dialog.player { width: min(94vw, 460px); max-height: 92vh; padding: 0; border: 1px solid var(--line); border-radius: 22px; background: #0c0509; color: #fff; overflow: hidden; }
+dialog.player::backdrop { background: rgba(10, 4, 8, .82); backdrop-filter: blur(6px); }
+dialog.player video { display: block; width: 100%; max-height: 82vh; background: #000; }
+dialog.player .x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font: 600 26px/1 var(--font-body); cursor: pointer; }
 .quotes { display: grid; gap: 12px; margin-top: 14px; }
 .quotes:empty { display: none; }
 .quote { padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: var(--card); }
 .quote p { color: var(--ink); margin: 10px 0 8px; }
 .quote cite { font-style: normal; font-weight: 700; font-size: 14px; color: var(--muted); }
+
+.stat, .cat, .panel, .contact, details, .quote, .tabs, .voucher, .chip { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+/* Program de lucru */
+.state { flex: none; padding: 7px 11px; border-radius: 99px; font: 800 12px/1 var(--font-body); white-space: nowrap; }
+.state.open { background: rgba(80, 200, 130, .16); color: #84e3a8; }
+.state.pause { background: rgba(255, 200, 90, .15); color: #ffd07a; }
+.state.closed { background: rgba(255, 255, 255, .1); color: var(--muted); }
+.week { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.week li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.week li b { font-weight: 700; color: var(--ink); }
+.week li.off b { color: var(--muted); font-weight: 600; }
+.week li.today { background: rgba(217, 63, 135, .18); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(217, 63, 135, .45); }
+.week li.today span::after { content: " · azi"; color: var(--pink); font-weight: 800; }
 
 /* Întrebări */
 .faq { display: grid; gap: 10px; }
@@ -319,10 +340,10 @@ footer img { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 10px;
     <div class="label">Categorii</div>
     <h2 id="h-cat">Pregătim pentru toate categoriile.</h2>
     <div class="cats" style="margin-top:16px">
-      <div class="cat"><span>Motociclete<small>Moto și scutere</small></span><ul><li>A1</li><li>A2</li><li>A</li></ul></div>
+      <div class="cat"><span>Motociclete<small>Mopede, moto și scutere</small></span><ul><li>AM</li><li>A1</li><li>A2</li><li>A</li></ul></div>
       <div class="cat"><span>Autoturisme<small>Cutie mecanică sau automată</small></span><ul><li>B1</li><li>B</li></ul></div>
       <div class="cat"><span>Camioane<small>Volvo, MAN</small></span><ul><li>C</li><li>CE</li></ul></div>
-      <div class="cat"><span>Autobuze<small>Irisbus</small></span><ul><li>D</li></ul></div>
+      <div class="cat"><span>Autobuze<small>Irisbus</small></span><ul><li>D</li><li>DE</li></ul></div>
     </div>
   </section>
 
@@ -370,7 +391,7 @@ footer img { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 10px;
         <li>Prima rată</li>
       </ul>
       <p><b>Comisia medicală</b> se prezintă până la începerea lecțiilor practice.</p>
-      <p>De la medicul de familie soliciți adeverința medicală <b>(F 083/3)</b>.</p>
+      <p>De la medicul de familie soliciți adeverința medicală <b>(Formularul 083/e)</b>.</p>
     </div>
     <div class="panel" role="tabpanel" id="p-c" aria-labelledby="tab-c" hidden>
       <ul>
@@ -382,7 +403,7 @@ footer img { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 10px;
       <ul>
         <li>Medicul de familie <b>(F 027)</b> și psihiatru</li>
         <li>Avizul consultativ narcologic <b>(F 092-1/2)</b><small>mun. Chișinău, str. Petru Rareș 32</small></li>
-        <li>Adeverința medicală <b>(F 083/3)</b><small>mun. Chișinău, str. Columna 47</small></li>
+        <li>Adeverința medicală <b>(Formularul 083/e)</b><small>mun. Chișinău, str. Columna 47</small></li>
       </ul>
     </div>
   </section>
@@ -401,10 +422,10 @@ footer img { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 10px;
       <svg class="i" viewBox="0 0 24 24" style="flex:none"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
     <div class="videos">
-      <a class="vid" href="https://scoalaautoglg.com/recenzie1.mp4" target="_blank" rel="noopener"><span class="play"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span><b>Recenzie video</b><small>Absolvent · 1</small></a>
-      <a class="vid" href="https://scoalaautoglg.com/recenzie2.mp4" target="_blank" rel="noopener"><span class="play"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span><b>Recenzie video</b><small>Absolvent · 2</small></a>
-      <a class="vid" href="https://scoalaautoglg.com/recenzie3.mp4" target="_blank" rel="noopener"><span class="play"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span><b>Recenzie video</b><small>Absolvent · 3</small></a>
-      <a class="vid" href="https://scoalaautoglg.com/recenzie4.mp4" target="_blank" rel="noopener"><span class="play"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span><b>Recenzie video</b><small>Absolvent · 4</small></a>
+      <a class="vid" href="https://scoalaautoglg.com/recenzie1.mp4" data-src="https://scoalaautoglg.com/recenzie1.mp4" target="_blank" rel="noopener" aria-label="Redă recenzia video 1"><video class="thumb" muted playsinline preload="metadata" src="https://scoalaautoglg.com/recenzie1.mp4#t=0.1" aria-hidden="true" tabindex="-1"></video><span class="play"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span><b>Recenzie video</b><small>Absolvent · 1</small></a>
+      <a class="vid" href="https://scoalaautoglg.com/recenzie2.mp4" data-src="https://scoalaautoglg.com/recenzie2.mp4" target="_blank" rel="noopener" aria-label="Redă recenzia video 2"><video class="thumb" muted playsinline preload="metadata" src="https://scoalaautoglg.com/recenzie2.mp4#t=0.1" aria-hidden="true" tabindex="-1"></video><span class="play"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span><b>Recenzie video</b><small>Absolvent · 2</small></a>
+      <a class="vid" href="https://scoalaautoglg.com/recenzie3.mp4" data-src="https://scoalaautoglg.com/recenzie3.mp4" target="_blank" rel="noopener" aria-label="Redă recenzia video 3"><video class="thumb" muted playsinline preload="metadata" src="https://scoalaautoglg.com/recenzie3.mp4#t=0.1" aria-hidden="true" tabindex="-1"></video><span class="play"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span><b>Recenzie video</b><small>Absolvent · 3</small></a>
+      <a class="vid" href="https://scoalaautoglg.com/recenzie4.mp4" data-src="https://scoalaautoglg.com/recenzie4.mp4" target="_blank" rel="noopener" aria-label="Redă recenzia video 4"><video class="thumb" muted playsinline preload="metadata" src="https://scoalaautoglg.com/recenzie4.mp4#t=0.1" aria-hidden="true" tabindex="-1"></video><span class="play"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span><b>Recenzie video</b><small>Absolvent · 4</small></a>
     </div>
     <div class="quotes" id="quotes"></div>
   </section>
@@ -437,8 +458,18 @@ footer img { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 10px;
       </div>
       <div class="row">
         <span class="ico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-        <span class="t">Luni - Sâmbătă<small>Program</small></span>
+        <span class="t">Program de lucru<small>Pauză de masă 12:30 - 13:30</small></span>
+        <span class="state" id="open-state" hidden></span>
       </div>
+      <ul class="week" id="week" aria-label="Program de lucru">
+        <li data-day="1"><span>Luni</span><b>09:00 - 18:00</b></li>
+        <li data-day="2"><span>Marți</span><b>09:00 - 18:00</b></li>
+        <li data-day="3"><span>Miercuri</span><b>09:00 - 18:00</b></li>
+        <li data-day="4"><span>Joi</span><b>09:00 - 18:00</b></li>
+        <li data-day="5"><span>Vineri</span><b>09:00 - 18:00</b></li>
+        <li data-day="6"><span>Sâmbătă</span><b>09:00 - 15:00</b></li>
+        <li data-day="0" class="off"><span>Duminică</span><b>zi liberă</b></li>
+      </ul>
       <div class="social">
         <a class="chip" data-social="instagram" href="https://www.instagram.com/glgproperty/" target="_blank" rel="noopener">Instagram</a>
         <a class="chip" data-social="tiktok" href="https://www.tiktok.com/@glgproperty" target="_blank" rel="noopener">TikTok</a>
@@ -458,6 +489,10 @@ footer img { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 10px;
     <a class="join" href="https://scoalaautoglg.com/inscriere" target="_blank" rel="noopener">Înscrie-te online</a>
   </div>
 </div>
+<dialog class="player" id="player" aria-label="Recenzie video">
+  <button class="x" type="button" id="player-close" aria-label="Închide">×</button>
+  <video id="player-video" controls playsinline preload="none"></video>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -570,6 +605,46 @@ footer img { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 10px;
       catch (err) { say("Caută în " + app + ": " + PHONE_PLAIN); }
     });
   });
+
+  /* Program: ziua curentă și starea (ora Chișinău) */
+  try {
+    var parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Chisinau", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+    var get = function (t) { return parts.filter(function (p) { return p.type === t; })[0].value; };
+    var dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    var day = dayMap[get("weekday")], mins = (+get("hour")) * 60 + (+get("minute"));
+    var li = document.querySelector('#week [data-day="' + day + '"]');
+    if (li) li.classList.add("today");
+    var openFrom = 9 * 60, closeAt = day === 6 ? 15 * 60 : 18 * 60;
+    var st = document.getElementById("open-state"), cls, txt;
+    if (day === 0 || mins < openFrom || mins >= closeAt) { cls = "closed"; txt = "Închis acum"; }
+    else if (day !== 6 && mins >= 12 * 60 + 30 && mins < 13 * 60 + 30) { cls = "pause"; txt = "Pauză până la 13:30"; }
+    else if (day === 6 && mins >= 12 * 60 + 30 && mins < 13 * 60 + 30) { cls = "pause"; txt = "Pauză până la 13:30"; }
+    else { cls = "open"; txt = "Deschis acum"; }
+    st.className = "state " + cls; st.textContent = txt; st.hidden = false;
+  } catch (err) { /* programul rămâne vizibil fără stare */ }
+
+  /* Recenzii video: primul cadru în card, redare într-o fereastră */
+  var dlg = document.getElementById("player"), pv = document.getElementById("player-video");
+  document.querySelectorAll(".vid").forEach(function (a) {
+    var th = a.querySelector(".thumb");
+    if (th) {
+      th.addEventListener("loadeddata", function () { a.classList.add("has-frame"); });
+      th.addEventListener("error", function () { a.classList.remove("has-frame"); th.removeAttribute("src"); });
+    }
+    a.addEventListener("click", function (e) {
+      if (!dlg || typeof dlg.showModal !== "function") return;
+      e.preventDefault();
+      pv.src = a.dataset.src;
+      try { dlg.showModal(); } catch (err) { return window.open(a.dataset.src, "_blank"); }
+      var pr = pv.play(); if (pr && pr.catch) pr.catch(function () {});
+    });
+  });
+  function closePlayer() { if (!dlg) return; pv.pause(); pv.removeAttribute("src"); pv.load(); if (dlg.open) dlg.close(); }
+  if (dlg) {
+    document.getElementById("player-close").addEventListener("click", closePlayer);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) closePlayer(); });
+    dlg.addEventListener("close", function () { pv.pause(); pv.removeAttribute("src"); });
+  }
 })();
 </script>
 </body>
